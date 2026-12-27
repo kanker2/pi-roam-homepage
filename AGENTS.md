@@ -24,4 +24,4 @@ Si cambia `package.json`, el plugin queda en `needs_install`. Ejecuta `npm insta
 - `order.ts`: orden de los proyectos.
 - `messages.ts`: textos en inglés y español.
 - `test/`: pruebas de las tareas, del orden y de la página.
-- `plugin.json`, `plugin.ts`, `package.json`, `tsconfig.json`, `biome.json`, `CHANGELOG.md`: base del plugin.
+- `plugin.json`, `plugin.ts`, `package.json`, `tsconfig.json`, `biome.json`, `CHANGELOG.md`, `LICENSE`: base del plugin.

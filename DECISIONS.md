@@ -17,3 +17,4 @@
 - 2026-12-27: el chevron de una lista solo se ve cuando está desplegada, a la derecha del texto. Gira de derecha a abajo al aparecer.
 - 2026-12-27: la búsqueda de TODOs sigue también los softlinks de las subcarpetas directas del proyecto. Antes solo seguía los de la raíz, y los de `plugins-src/` no salían. Los enlaces de dentro de una carpeta enlazada siguen sin seguirse, para evitar bucles.
 - 2026-12-27: «Nueva sesión» abre la pantalla de inicio de Coding (`~new/<sitio>`), como el botón de Pi. Un enlace al propio sitio abría Ajustes en «Sin proyecto», porque la raíz de Pi no tiene vista.
+- 2026-12-27: el repositorio https://github.com/kanker2/pi-roam-homepage es público, con licencia MIT.

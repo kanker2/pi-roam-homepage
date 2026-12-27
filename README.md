@@ -31,3 +31,6 @@ La fecha de edición es la más reciente entre la última actividad de las sesio
 Para volver al Home original, elige **Home** en el mismo sitio.
 
 La página lee los ficheros `TODO.md` al abrirse y cada vez que la ventana recibe el foco.
+
+## Licencia
+MIT. Consulta `LICENSE`.
