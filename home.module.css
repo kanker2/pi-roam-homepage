@@ -1,0 +1,164 @@
+/* The projects home: one centred column of cards. A card's lists go one under the other, below its name. */
+
+.app {
+	block-size: 100%;
+	overflow: auto;
+}
+
+.column {
+	display: flex;
+	flex-direction: column;
+	gap: var(--semantic-dimension-space-gap-medium);
+	max-inline-size: 60rem;
+	margin-inline: auto;
+	padding: var(--semantic-dimension-space-padding-x-large) var(--semantic-dimension-space-padding-medium);
+}
+
+.card {
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	border-radius: var(--semantic-dimension-radius-medium);
+	padding: var(--semantic-dimension-space-padding-medium);
+}
+
+.head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.name {
+	display: flex;
+	align-items: center;
+	gap: var(--semantic-dimension-space-gap-small);
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.title {
+	flex: 1;
+}
+
+.fold {
+	margin-block-start: var(--semantic-dimension-space-padding-small);
+}
+
+/* Seen only while its list is open: it turns from right to down as it shows, and back before it goes. */
+.chevron {
+	opacity: 0;
+	transition:
+		rotate var(--primitive-duration-300) var(--primitive-cubic-bezier-ease-in-out-cubic),
+		opacity var(--primitive-duration-150) var(--primitive-duration-150);
+}
+
+[aria-expanded="true"] .chevron {
+	opacity: 1;
+	rotate: 90deg;
+	transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chevron {
+		transition: none;
+	}
+}
+
+.panel:not([hidden]) {
+	margin-block-start: var(--semantic-dimension-space-padding-small);
+	border-block-start: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-secondary);
+	padding-block-start: var(--semantic-dimension-space-padding-small);
+}
+
+.list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+
+.session,
+.task > summary {
+	display: flex;
+	gap: var(--semantic-dimension-space-gap-small);
+	border-radius: var(--semantic-dimension-radius-small);
+	padding: var(--semantic-dimension-space-padding-small);
+	color: var(--semantic-color-text-primary);
+	font: var(--semantic-typography-ui-primary);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.session {
+	align-items: center;
+}
+
+.session:hover,
+.task > summary:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.sessionName {
+	flex: 1;
+	min-inline-size: 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.time,
+.section,
+.detail {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+}
+
+.section {
+	margin: 0;
+	padding: var(--semantic-dimension-space-padding-small);
+}
+
+.task > summary {
+	list-style: none;
+	/* A long press opens a session: no text selection or menu of the system meanwhile. */
+	user-select: none;
+	-webkit-touch-callout: none;
+}
+
+.task > summary::-webkit-details-marker {
+	display: none;
+}
+
+.box {
+	flex: none;
+	inline-size: 1em;
+	block-size: 1em;
+	margin-block-start: 0.2em;
+	border: var(--semantic-dimension-border-width-default) solid var(--semantic-color-border-primary);
+	border-radius: var(--semantic-dimension-radius-small);
+}
+
+.taskBody {
+	display: flex;
+	flex-direction: column;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.file {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-secondary);
+	font-size: 0.75rem;
+}
+
+.task:not([open]) .taskText {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+}
+
+.detail {
+	margin: 0;
+	padding: 0 var(--semantic-dimension-space-padding-small) var(--semantic-dimension-space-padding-small) 2rem;
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
