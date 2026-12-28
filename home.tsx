@@ -53,7 +53,7 @@ const newSessionAt = (place: WorkspaceId) => ({ ...IN_CODING, piece: ["~new", pl
 
 type OnEdited = (project: WorkspaceId, edited: Edited) => void;
 
-/** The app (see the file's head). */
+/** The page (see the file's head). */
 export function ProjectsHome() {
 	const { t } = useMessages(messages);
 	const pi = useWorkspace(PI_WORKSPACE, HERE);

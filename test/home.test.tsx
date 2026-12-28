@@ -7,11 +7,12 @@ import {
 	allow,
 	constant,
 	BACKGROUND_CONTEXT as context,
+	defineFacet,
 	type EpochMs,
 	type FolderPath,
 	PI_WORKSPACE,
 } from "@earendil-works/pi-roam/v1";
-import { Project } from "@earendil-works/pi-roam/v1/coding";
+import { CodingApp, Project } from "@earendil-works/pi-roam/v1/coding";
 import { ThisDevice } from "@earendil-works/pi-roam/v1/environments";
 import { Files, FolderEntryOrder, FolderListing } from "@earendil-works/pi-roam/v1/files";
 import {
@@ -28,10 +29,20 @@ import {
 	standInRows,
 	standInValue,
 } from "@earendil-works/pi-roam/v1/testing/page";
-import { AddThing, componentOf, PageView, slotOf, usePageView } from "@earendil-works/pi-roam/v1/web";
+import {
+	AddThing,
+	appView,
+	componentOf,
+	FolderIcon,
+	PageView,
+	slotOf,
+	useLinks,
+	usePageView,
+} from "@earendil-works/pi-roam/v1/web";
 import { Composer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { AllProjects, ProjectsHomeApp, SessionsHere } from "../contract.ts";
+import { ShownElsewhereHold } from "../go-to.tsx";
 import { solvePrompt, WaitingPrompt } from "../prompt.tsx";
 import web from "../web.tsx";
 
@@ -109,8 +120,35 @@ const noLinks = standInRows("no-links", FolderEntryOrder, []);
 const UNUSED = [...["refresh", "makeFolder", "nearestFolder", "info"], ...["download", "page", "upload", "attach"]];
 
 function Page() {
-	return <PageView current page={usePageView()} />;
+	const links = useLinks();
+	const session = { kind: "workspace", workspace: inOld } as const;
+	return (
+		<>
+			<ShownElsewhereHold />
+			<button onClick={() => links.open(session)} type="button">
+				go to
+			</button>
+			<button onClick={() => links.open(session, { kind: "app", app: ProjectsHomeApp })} type="button">
+				switch app
+			</button>
+			<PageView current page={usePageView()} />
+		</>
+	);
 }
+
+/** Coding, as far as the home needs it: an app that draws a session. */
+const coding = defineFacet((_host, self) =>
+	appView(self, {
+		id: CodingApp,
+		title: "Coding" as never,
+		icon: FolderIcon,
+		component: () => <p>drawn by Coding</p>,
+		route: {
+			parse: (piece: readonly string[]) => ({ value: piece, inner: [] }),
+			format: (piece: readonly string[]) => piece,
+		} as never,
+	}),
+);
 
 /** A project in `/p/<name>`, last touched at `touchedAt`. */
 const project = (workspace: typeof pi, name: string, touchedAt: number, children: object[] = []) => ({
@@ -246,7 +284,10 @@ beforeEach(async () => {
 			],
 			components: [componentOf(AddThing, FakeAdd, { replaces: true })],
 			builtIns: ["things", "transcript", "mentions", "preferences", "sessions"],
-			facets: [{ name: "karce.homepage", facet: web }],
+			facets: [
+				{ name: "karce.homepage", facet: web },
+				{ name: "test.coding", facet: coding },
+			],
 			address: `/?app=${ProjectsHomeApp}`,
 		},
 		context,
@@ -340,6 +381,24 @@ it("opens Pi's settings with the gear", async () => {
 	await page.user.click(await page.screen.findByRole("button", { name: "Settings" }));
 	await waitFor(() => assert.match(location.pathname, /\/settings$/));
 	assert.ok(location.pathname.includes(pi), location.href);
+});
+
+it("sends a session picked from the home to Coding, in place", async () => {
+	await page.screen.findByRole("heading", { name: "Projects" });
+	await page.user.click(page.screen.getByRole("button", { name: "go to" }));
+	await page.screen.findByText("drawn by Coding");
+	assert.match(location.href, new RegExp(`${inOld}\\?app=pi\\.coding\\.app`));
+	page.back();
+	await page.screen.findByRole("heading", { name: "Projects" });
+	assert.deepEqual(page.errors, []);
+});
+
+it("shows the home over a session when the person switches to it", async () => {
+	await page.user.click(await page.screen.findByRole("button", { name: "go to" }));
+	await page.screen.findByText("drawn by Coding");
+	await page.user.click(page.screen.getByRole("button", { name: "switch app" }));
+	await page.screen.findByRole("heading", { name: "Projects" });
+	assert.match(location.href, new RegExp(`${inOld}\\?app=karce\\.homepage\\.app`));
 });
 
 it("offers no new project to who may not make one", async () => {

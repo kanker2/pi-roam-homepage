@@ -14,6 +14,7 @@ Pi Roam plugin (`karce.homepage`). It adds the **Projects** app, which can be th
 - **Session in progress:** the animated dots next to the name show that a session of that project works now.
 - **Answer not seen:** if no session works, a fixed dot next to the name shows that a session finished and you did not see its answer. The dot goes away when you open that session. Each person has their own dots.
 - **New project:** opens the form of Pi (name, folder, model and privacy). When you create the project, its new session opens in Coding. Only persons who can create projects in Global see this button.
+- **Command menu:** a session that you pick in the command menu from this page opens in Coding.
 - **Settings:** the gear button at the top right opens the settings of Pi. To return, use Back.
 - **New session:** is to the right of "Sessions". It opens the Coding start screen in that project. Pi creates the session when you send the first message.
 

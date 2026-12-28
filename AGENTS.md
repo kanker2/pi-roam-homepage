@@ -16,6 +16,7 @@ If `package.json` changes, the plugin goes to `needs_install`. Run `npm install 
 - `server.ts`: registers the lists.
 - `web.tsx`: registers the app, the composer part and the texts.
 - `home.tsx`, `home.module.css`: the page.
+- `go-to.tsx`: the app. It sends a session picked from the home to Coding, and shows the page in the other cases.
 - `use-todo.ts`: finds and reads the `TODO.md` files of the project folder, its subfolders, and the folders linked in its root or in a direct subfolder.
 - `use-hold.ts`: detects the long press.
 - `prompt.tsx`: writes the prompt of the task in the composer of the new session.
