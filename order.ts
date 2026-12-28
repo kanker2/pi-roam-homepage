@@ -2,7 +2,7 @@
 
 /**
  * What a project's card tells of it: when it was last edited (its newest session activity and its TODO.md's change),
- * and whether it is inactive: no sessions and no tasks.
+ * and whether it is inactive: no pending session and no tasks.
  */
 export type Edited = {
 	readonly sessions?: number | undefined;

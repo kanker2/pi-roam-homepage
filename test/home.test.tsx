@@ -149,7 +149,9 @@ beforeEach(async () => {
 				makes: [Project.name],
 				children: [
 					{ workspace: loose, kind: SessionWorkspace.name, name: "Suelta" },
-					project(recent, "recent", 200, [{ workspace: inRecent, kind: SessionWorkspace.name, name: "Otra" }]),
+					project(recent, "recent", 200, [
+						{ workspace: inRecent, kind: SessionWorkspace.name, name: "Otra", facts: { attention: "needs-you" } },
+					]),
 					project(empty, "empty", 500),
 					project(old, "old", 100, [{ workspace: inOld, kind: SessionWorkspace.name, name: "Dentro" }]),
 				],
@@ -256,12 +258,12 @@ afterEach(() => page.close(context));
 const cards = () => [...document.querySelectorAll<HTMLElement>("[data-projects-card]")];
 const names = () => cards().map((card) => card.querySelector("h2")?.textContent);
 
-it("shows the sessions in no project first, then the last edited project, and none with no sessions and no tasks", async () => {
+it("shows the sessions in no project first, then the last edited project, and none that is inactive", async () => {
 	await waitFor(() => assert.deepEqual(names(), ["No project", "old", "recent"]));
 	assert.deepEqual(page.errors, []);
 });
 
-it("shows the projects with no sessions and no tasks in Inactive", async () => {
+it("shows the projects with no pending session and no tasks in Inactive", async () => {
 	const inactive = await page.screen.findByRole("button", { name: "Inactive 1" });
 	await waitFor(() => assert.deepEqual(names(), ["No project", "old", "recent"]));
 	await page.user.click(inactive);
@@ -270,6 +272,11 @@ it("shows the projects with no sessions and no tasks in Inactive", async () => {
 		inactive.compareDocumentPosition(cards()[3] as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING,
 		"below its button",
 	);
+	// A session that needs nothing from the person keeps no project active; one that runs does.
+	page.behavior.setFacts(inRecent, { attention: "none" });
+	await page.screen.findByRole("button", { name: "Inactive 2" });
+	page.behavior.setFacts(inRecent, { attention: "working" });
+	await page.screen.findByRole("button", { name: "Inactive 1" });
 	await page.user.click(inactive);
 	assert.deepEqual(names(), ["No project", "old", "recent"]);
 	assert.deepEqual(page.errors, []);

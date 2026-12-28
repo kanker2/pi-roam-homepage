@@ -1,8 +1,15 @@
 // The projects home: the sessions in no project first, then every project, the last edited first. A card opens on its
-// sessions and on the tasks of its TODO.md files. Below them, folded: the projects with neither, and the archived ones.
+// sessions and on the tasks of its TODO.md files. Below them, folded: the projects with no pending session and no tasks, and the archived ones.
 
 import { Button, ButtonLink, Heading, IconButton, Text } from "@earendil-works/elanor-react";
-import { type ArchivedRow, type Context, mayMake, PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import {
+	type ArchivedRow,
+	type Context,
+	mayMake,
+	PI_WORKSPACE,
+	type SelectionRow,
+	type WorkspaceId,
+} from "@earendil-works/pi-roam/v1";
 import { CodingApp, Project as ProjectKind } from "@earendil-works/pi-roam/v1/coding";
 import {
 	AddIcon,
@@ -249,9 +256,12 @@ type CardProps = {
 	readonly workspace: WorkspaceId;
 	readonly todo?: Todo;
 	readonly onEdited?: OnEdited;
-	/** Whether it shows with no sessions and no tasks. */
+	/** Whether it shows with no pending session and no tasks. */
 	readonly showInactive?: boolean;
 };
+
+/** Whether a session is pending for the person: it runs, failed, waits for them, or has an answer they have not seen. */
+const isPending = (row: SelectionRow) => markOf(row) !== "idle" || row.attention === "needs-you";
 
 /** Whether a project has no tasks. Ones that can't be read count as some: there may be. */
 const nothingIn = (todo: Todo) =>
@@ -259,7 +269,7 @@ const nothingIn = (todo: Todo) =>
 		? todo.tasks.length + todo.unread.length === 0
 		: todo.kind === "loading" || todo.kind === "no-folder";
 
-/** A place's name, its sessions with the new session beside them, and under them its tasks, only if it has any. A project with neither is inactive. */
+/** A place's name, its sessions with the new session beside them, and under them its tasks, only if it has any. A project with no pending session and no tasks is inactive. */
 function Card({ name, workspace, todo, onEdited, showInactive }: CardProps) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
@@ -272,7 +282,8 @@ function Card({ name, workspace, todo, onEdited, showInactive }: CardProps) {
 	useEffect(() => {
 		if (newest !== undefined) onEdited?.(workspace, { sessions: newest });
 	}, [workspace, newest, onEdited]);
-	const inactive = todo !== undefined && sessions.kind === "ready" && sessions.rows.length === 0 && nothingIn(todo);
+	const inactive =
+		todo !== undefined && sessions.kind === "ready" && !sessions.rows.some(isPending) && nothingIn(todo);
 	useEffect(() => onEdited?.(workspace, { inactive }), [workspace, inactive, onEdited]);
 	// The card stays mounted while it draws nothing: a new session or task brings it back.
 	if (inactive && !showInactive) return null;
