@@ -4,7 +4,9 @@ Pi Roam plugin (`karce.homepage`). It adds the **Projects** app, which can be th
 
 ## What it shows
 - **No project:** always first. It contains the sessions that are not in a project.
-- **Projects:** the projects that have sessions or TODOs, except the archived ones. The last edited project is first. A project without sessions and TODOs does not show here, but it is still in Coding. It shows again when it gets a session or a TODO.
+- **Projects:** the projects that have sessions or TODOs, except the archived ones. The last edited project is first.
+- **Inactive:** a folded list below the projects, with the projects that have no sessions and no TODOs. A project goes back to the main list when it gets a session or a TODO. The list shows only if there are inactive projects.
+- **Archived:** a folded list at the end, with the archived projects. You cannot open an archived project. **Restore** brings it back, with its sessions. Only persons who can move items in the place of the project see this button.
 - **Sessions:** the sessions of the project, with their status and last activity.
 - **TODOs:** the open tasks of all `TODO.md` files in the project folder and its subfolders. The tasks of a subfolder show the path of their file. They are read-only. They are below the sessions, and only if there are tasks.
 - **Order of the TODOs:** the tasks of the last changed file are first. In each file, the last tasks are first.

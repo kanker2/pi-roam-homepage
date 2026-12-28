@@ -20,3 +20,4 @@
 - 2026-12-27: The repository https://github.com/kanker2/pi-roam-homepage is public, with the MIT license.
 - 2026-12-28: The repository stays public. A review of all files and the git history found no passwords, keys, addresses or private paths. The documentation is now in English.
 - 2026-12-28: A project without sessions and without TODOs does not show. This replaces "always show" of 2026-12-25. If its TODO files cannot be read, it shows.
+- 2026-12-28: Projects without sessions and TODOs are in the folded list "Inactive", not hidden. "Archived" is a folded list with "Restore", because Pi cannot open an archived project. It loads only when it opens, thus it shows no count.

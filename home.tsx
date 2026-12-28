@@ -1,8 +1,8 @@
 // The projects home: the sessions in no project first, then every project, the last edited first. A card opens on its
-// sessions and on the tasks of its TODO.md files.
+// sessions and on the tasks of its TODO.md files. Below them, folded: the projects with neither, and the archived ones.
 
 import { Button, ButtonLink, Heading, IconButton, Text } from "@earendil-works/elanor-react";
-import { mayMake, PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
+import { type ArchivedRow, type Context, mayMake, PI_WORKSPACE, type WorkspaceId } from "@earendil-works/pi-roam/v1";
 import { CodingApp, Project as ProjectKind } from "@earendil-works/pi-roam/v1/coding";
 import {
 	AddIcon,
@@ -12,6 +12,7 @@ import {
 	SettingsIcon,
 	slotOf,
 	useAction,
+	useArchived,
 	useHost,
 	useLinks,
 	useMessages,
@@ -32,6 +33,7 @@ import { type FileTask, type Todo, useTodo } from "./use-todo.ts";
 const FIRST = 5;
 
 const HERE = ["info", "makes"] as const;
+const NO_READ = [] as const;
 
 // Coding draws the sessions and the start screen: a link that names no app stays in this one.
 const IN_CODING = { kind: "app", app: CodingApp } as const;
@@ -50,19 +52,20 @@ export function ProjectsHome() {
 	const pi = useWorkspace(PI_WORKSPACE, HERE);
 	const here = pi.kind === "ready" ? pi.held.data : undefined;
 	const projects = useSelection(AllProjects, { workspace: PI_WORKSPACE });
-	const { overlap, error } = useAction();
+	const [showInactive, setShowInactive] = useState(false);
 	const [edited, setEdited] = useState<ReadonlyMap<string, Edited>>(new Map());
 	const onEdited = useCallback<OnEdited>(
 		(project, change) => setEdited((before) => new Map(before).set(project, { ...before.get(project), ...change })),
 		[],
 	);
 	// The order needs every project, so each page asks for the next one.
-	const next = projects.kind === "ready" && projects.moreAfter ? projects.more : undefined;
-	const count = projects.kind === "ready" ? projects.rows.length : 0;
-	// biome-ignore lint/correctness/useExhaustiveDependencies: `count` tells that a page came.
-	useEffect(() => {
-		if (next !== undefined) void overlap(next);
-	}, [next, count, overlap]);
+	const error = useEveryPage(projects);
+	const ordered = projects.kind === "ready" ? byLastEdited(projects.rows, edited) : [];
+	const active = ordered.filter(({ row }) => !edited.get(row)?.inactive);
+	const inactive = ordered.filter(({ row }) => edited.get(row)?.inactive);
+	const card = ({ row, name }: (typeof ordered)[number]) => (
+		<Project key={row} name={name} onEdited={onEdited} showInactive={showInactive} workspace={row} />
+	);
 	return (
 		<main className={styles.app} data-projects-home="">
 			<div className={styles.column}>
@@ -77,15 +80,105 @@ export function ProjectsHome() {
 				</div>
 				{here?.info.present ? <Loose workspace={here.info.workspace} /> : null}
 				{projects.kind === "ready" ? (
-					byLastEdited(projects.rows, edited).map(({ row, name }) => (
-						<Project key={row} name={name} onEdited={onEdited} workspace={row} />
-					))
+					// One list, so that a card which changes group stays mounted: it is the card that knows its group.
+					[
+						...active.map(card),
+						inactive.length === 0 ? null : (
+							<div key="inactive">
+								<FoldButton
+									label={`${t("inactive")} ${inactive.length}`}
+									onToggle={() => setShowInactive(!showInactive)}
+									open={showInactive}
+								/>
+							</div>
+						),
+						...inactive.map(card),
+					]
 				) : (
 					<NotReady state={projects} />
 				)}
 				<ErrorLine text={error} />
+				{here?.info.present ? (
+					<Fold label={t("archived")}>
+						<Archived workspace={here.info.workspace} />
+					</Fold>
+				) : null}
 			</div>
 		</main>
+	);
+}
+
+/** Asks for each next page of `list` until it is whole. Answers why it couldn't. */
+function useEveryPage(
+	list:
+		| {
+				readonly kind: "ready";
+				readonly rows: readonly unknown[];
+				readonly moreAfter: boolean;
+				readonly more: (ctx: Context) => Promise<unknown>;
+		  }
+		| { readonly kind: "loading" | "unavailable" | "failed" },
+) {
+	const { overlap, error } = useAction();
+	const next = list.kind === "ready" && list.moreAfter ? list.more : undefined;
+	const count = list.kind === "ready" ? list.rows.length : 0;
+	// biome-ignore lint/correctness/useExhaustiveDependencies: `count` tells that a page came.
+	useEffect(() => {
+		if (next !== undefined) void overlap(next);
+	}, [next, count, overlap]);
+	return error;
+}
+
+/** The archived projects, the last archived first. Pi's list has the archived sessions too, so it is read whole. */
+function Archived({ workspace }: { readonly workspace: WorkspaceId }) {
+	const { t } = useMessages(messages);
+	const archived = useArchived(workspace);
+	const error = useEveryPage(archived);
+	if (archived.kind !== "ready") return <NotReady state={archived} />;
+	const rows = archived.rows.filter(({ kind }) => kind === ProjectKind.name);
+	return (
+		<>
+			{rows.length > 0 ? (
+				<ul className={styles.list}>
+					{rows.map((row) => (
+						<ArchivedProject key={row.workspace} row={row} />
+					))}
+				</ul>
+			) : (
+				<Text>{t(archived.moreAfter ? "loading" : "noArchived")}</Text>
+			)}
+			<ErrorLine text={error} />
+		</>
+	);
+}
+
+/** An archived project. Nobody can open it before it is restored, which who may move things in its place can do. */
+function ArchivedProject({ row }: { readonly row: ArchivedRow }) {
+	const { t } = useMessages(messages);
+	const place = useWorkspace(row.parent, NO_READ);
+	const held = place.kind === "ready" ? place.held : undefined;
+	const move = held?.can.move;
+	const action = useAction(held);
+	return (
+		<li>
+			<div className={styles.archived}>
+				<span className={styles.sessionName}>{row.name}</span>
+				<TimeAgo at={row.archivedAt} className={styles.time} />
+				{move === undefined ? null : (
+					<Button
+						aria-label={t("restoreProject", row.name)}
+						hierarchy="secondary"
+						onClick={() =>
+							action.run((ctx) => move.archiveWorkspace({ workspace: row.workspace, archived: false }, ctx))
+						}
+						pending={action.pending}
+					>
+						{t("restore")}
+					</Button>
+				)}
+			</div>
+			<ErrorLine text={action.error} />
+		</li>
 	);
 }
 
@@ -136,7 +229,12 @@ function Loose({ workspace }: { readonly workspace: WorkspaceId }) {
 }
 
 /** A project: its card, with its tasks. */
-function Project(props: { readonly name: string; readonly workspace: WorkspaceId; readonly onEdited: OnEdited }) {
+function Project(props: {
+	readonly name: string;
+	readonly workspace: WorkspaceId;
+	readonly onEdited: OnEdited;
+	readonly showInactive: boolean;
+}) {
 	const { workspace, onEdited } = props;
 	const todo = useTodo(workspace);
 	const modified = todo.kind === "ready" ? todo.modified : undefined;
@@ -151,16 +249,18 @@ type CardProps = {
 	readonly workspace: WorkspaceId;
 	readonly todo?: Todo;
 	readonly onEdited?: OnEdited;
+	/** Whether it shows with no sessions and no tasks. */
+	readonly showInactive?: boolean;
 };
 
-/** Whether a project's tasks give no reason to show it. Ones that can't be read do: there may be some. */
+/** Whether a project has no tasks. Ones that can't be read count as some: there may be. */
 const nothingIn = (todo: Todo) =>
 	todo.kind === "ready"
 		? todo.tasks.length + todo.unread.length === 0
 		: todo.kind === "loading" || todo.kind === "no-folder";
 
-/** A place's name, its sessions with the new session beside them, and under them its tasks, only if it has any. A project with neither is not shown. */
-function Card({ name, workspace, todo, onEdited }: CardProps) {
+/** A place's name, its sessions with the new session beside them, and under them its tasks, only if it has any. A project with neither is inactive. */
+function Card({ name, workspace, todo, onEdited, showInactive }: CardProps) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
 	const title = useId();
@@ -172,8 +272,10 @@ function Card({ name, workspace, todo, onEdited }: CardProps) {
 	useEffect(() => {
 		if (newest !== undefined) onEdited?.(workspace, { sessions: newest });
 	}, [workspace, newest, onEdited]);
+	const inactive = todo !== undefined && sessions.kind === "ready" && sessions.rows.length === 0 && nothingIn(todo);
+	useEffect(() => onEdited?.(workspace, { inactive }), [workspace, inactive, onEdited]);
 	// The card stays mounted while it draws nothing: a new session or task brings it back.
-	if (todo !== undefined && sessions.kind === "ready" && sessions.rows.length === 0 && nothingIn(todo)) return null;
+	if (inactive && !showInactive) return null;
 	return (
 		<section aria-labelledby={title} className={styles.card} data-projects-card={workspace}>
 			<div className={styles.name}>
@@ -217,21 +319,33 @@ function Fold(props: { readonly label: string; readonly beside?: ReactNode; read
 	return (
 		<div className={styles.fold}>
 			<div className={styles.head}>
-				<Button
-					aria-controls={panel}
-					aria-expanded={open}
-					hierarchy="tertiary"
-					iconEnd={<ChevronRightIcon className={styles.chevron} />}
-					onClick={() => setOpen(!open)}
-				>
-					{props.label}
-				</Button>
+				<FoldButton label={props.label} onToggle={() => setOpen(!open)} open={open} panel={panel} />
 				{props.beside}
 			</div>
 			<div className={styles.panel} hidden={!open} id={panel}>
 				{open ? props.children : null}
 			</div>
 		</div>
+	);
+}
+
+/** The button that opens and closes a list, `panel` its id where it is one element. */
+function FoldButton(props: {
+	readonly label: string;
+	readonly open: boolean;
+	readonly onToggle: () => void;
+	readonly panel?: string;
+}) {
+	return (
+		<Button
+			aria-controls={props.panel}
+			aria-expanded={props.open}
+			hierarchy="tertiary"
+			iconEnd={<ChevronRightIcon className={styles.chevron} />}
+			onClick={props.onToggle}
+		>
+			{props.label}
+		</Button>
 	);
 }
 

@@ -76,6 +76,7 @@
 }
 
 .session,
+.archived,
 .task > summary {
 	display: flex;
 	gap: var(--semantic-dimension-space-gap-small);
@@ -87,7 +88,12 @@
 	cursor: pointer;
 }
 
-.session {
+.archived {
+	cursor: default;
+}
+
+.session,
+.archived {
 	align-items: center;
 }
 

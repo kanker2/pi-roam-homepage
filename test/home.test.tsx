@@ -3,6 +3,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, it } from "node:test";
 import {
+	type ArchivedRow,
 	allow,
 	constant,
 	BACKGROUND_CONTEXT as context,
@@ -257,6 +258,42 @@ const names = () => cards().map((card) => card.querySelector("h2")?.textContent)
 
 it("shows the sessions in no project first, then the last edited project, and none with no sessions and no tasks", async () => {
 	await waitFor(() => assert.deepEqual(names(), ["No project", "old", "recent"]));
+	assert.deepEqual(page.errors, []);
+});
+
+it("shows the projects with no sessions and no tasks in Inactive", async () => {
+	const inactive = await page.screen.findByRole("button", { name: "Inactive 1" });
+	await waitFor(() => assert.deepEqual(names(), ["No project", "old", "recent"]));
+	await page.user.click(inactive);
+	assert.deepEqual(names(), ["No project", "old", "recent", "empty"]);
+	assert.ok(
+		inactive.compareDocumentPosition(cards()[3] as HTMLElement) & Node.DOCUMENT_POSITION_FOLLOWING,
+		"below its button",
+	);
+	await page.user.click(inactive);
+	assert.deepEqual(names(), ["No project", "old", "recent"]);
+	assert.deepEqual(page.errors, []);
+});
+
+it("lists the archived projects, not the sessions, each with Restore", async () => {
+	const archived = (name: string, kind: ArchivedRow["kind"]): ArchivedRow => ({
+		workspace: ids.workspace(name),
+		kind,
+		name,
+		parent: pi,
+		archivedAt: 50 as EpochMs,
+	});
+	const fold = await page.screen.findByRole("button", { name: "Archived" });
+	await page.user.click(fold);
+	await page.screen.findByText("No archived projects.");
+	page.behavior.setArchived(pi, [archived("gone", Project.name), archived("chat", SessionWorkspace.name)]);
+	await page.screen.findByText("gone");
+	assert.ok(page.screen.queryByText("chat") === null);
+	await page.user.click(await page.screen.findByRole("button", { name: "Restore gone" }));
+	await waitFor(() => {
+		const call = page.log.calls.find(({ method }) => method === "archiveWorkspace");
+		assert.deepEqual(call?.args, { workspace: ids.workspace("gone"), archived: false });
+	});
 	assert.deepEqual(page.errors, []);
 });
 
