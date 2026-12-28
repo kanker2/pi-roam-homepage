@@ -1,27 +1,27 @@
-# Contexto para agentes
+# Context for agents
 
-Plugin de Pi Roam instalado desde esta carpeta. La página se dibuja con los permisos de la persona, no con los del agente.
+Pi Roam plugin, installed from this folder. The page is drawn with the permissions of the person, not with those of the agent.
 
-## Cómo actuar
-1. Edita los ficheros.
-2. Ejecuta `npm run format`, `npx tsc -p .`, `npx biome check --error-on-warnings .`, `~/.local/bin/pi-roam plugin check .`, `npm test` y `npm run test:page`.
-3. Aplica con `pi__control__plugins__apply` y revisa `pi__control__plugins__errors`.
+## How to act
+1. Edit the files.
+2. Run `npm run format`, `npx tsc -p .`, `npx biome check --error-on-warnings .`, `~/.local/bin/pi-roam plugin check .`, `npm test` and `npm run test:page`.
+3. Apply with `pi__control__plugins__apply` and examine `pi__control__plugins__errors`.
 
-`npm run check` falla en el último paso con el Node del sistema: `pi-roam` pide Node 26.15.1. Usa la ruta completa del paso 2.
+`npm run check` fails in the last step with the Node of the system: `pi-roam` needs Node 26.15.1. Use the full path from step 2.
 
-Si cambia `package.json`, el plugin queda en `needs_install`. Ejecuta `npm install --ignore-scripts`, y después quita e instala la fuente con `pi__control__plugins__remove` y `pi__control__plugins__install`, o reinicia Pi.
+If `package.json` changes, the plugin goes to `needs_install`. Run `npm install --ignore-scripts`. Then remove and install the source with `pi__control__plugins__remove` and `pi__control__plugins__install`, or restart Pi.
 
-## Estructura
-- `contract.ts`: la app y las dos listas (proyectos y sesiones).
-- `server.ts`: registra las listas.
-- `web.tsx`: registra la app, la parte del composer y los textos.
-- `home.tsx`, `home.module.css`: la página.
-- `use-todo.ts`: busca y lee los `TODO.md` de la carpeta del proyecto, sus subcarpetas y las carpetas enlazadas en su raíz o en una subcarpeta directa.
-- `use-hold.ts`: detecta la pulsación larga.
-- `prompt.tsx`: escribe el prompt de la tarea en el composer de la sesión nueva.
-- `web-plugin.ts`: nombres del plugin en la página.
-- `todo.ts`: extrae las tareas pendientes.
-- `order.ts`: orden de los proyectos.
-- `messages.ts`: textos en inglés y español.
-- `test/`: pruebas de las tareas, del orden y de la página.
-- `plugin.json`, `plugin.ts`, `package.json`, `tsconfig.json`, `biome.json`, `CHANGELOG.md`, `LICENSE`: base del plugin.
+## Structure
+- `contract.ts`: the app and the two lists (projects and sessions).
+- `server.ts`: registers the lists.
+- `web.tsx`: registers the app, the composer part and the texts.
+- `home.tsx`, `home.module.css`: the page.
+- `use-todo.ts`: finds and reads the `TODO.md` files of the project folder, its subfolders, and the folders linked in its root or in a direct subfolder.
+- `use-hold.ts`: detects the long press.
+- `prompt.tsx`: writes the prompt of the task in the composer of the new session.
+- `web-plugin.ts`: names of the plugin in the page.
+- `todo.ts`: extracts the open tasks.
+- `order.ts`: order of the projects.
+- `messages.ts`: texts in English and Spanish.
+- `test/`: tests of the tasks, the order and the page.
+- `plugin.json`, `plugin.ts`, `package.json`, `tsconfig.json`, `biome.json`, `CHANGELOG.md`, `LICENSE`: base of the plugin.

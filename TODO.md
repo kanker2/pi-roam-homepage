@@ -1,3 +1,3 @@
-# Pendiente
+# TODO
 
-- [ ] Comprobar la página con los proyectos reales, en escritorio y en móvil.
+- [ ] Check the page with the real projects, on desktop and on mobile.

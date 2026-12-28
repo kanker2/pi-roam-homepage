@@ -1,36 +1,36 @@
-# Home de proyectos
+# Projects home
 
-Plugin de Pi Roam (`karce.homepage`). Añade la app **Proyectos**, que puede ser la página de inicio.
+Pi Roam plugin (`karce.homepage`). It adds the **Projects** app, which can be the start page.
 
-## Qué muestra
-- **Sin proyecto:** siempre la primera. Contiene las sesiones que no están en un proyecto.
-- **Proyectos:** todos, excepto los archivados. El último editado sale primero.
-- **Sesiones:** las sesiones del proyecto, con su estado y su última actividad.
-- **TODOs:** las tareas pendientes de todos los ficheros `TODO.md` de la carpeta del proyecto y de sus subcarpetas. Las tareas de una subcarpeta muestran la ruta de su fichero. Son de solo lectura. Salen debajo de las sesiones, solo si hay alguna.
-- **Orden de los TODOs:** primero los del fichero modificado más recientemente. Dentro de cada fichero, primero los del final.
-- **Resolver una tarea:** mantén pulsada la tarea medio segundo. Se abre una sesión nueva en el proyecto con el prompt escrito. Revisa el prompt y envíalo. El prompt pide leer el fichero, consultar la información que falte y eliminar la entrada al terminar la tarea. Un prompt nuevo sustituye al anterior si no se ha enviado.
-- **Sesión en curso:** los puntos animados junto al nombre indican que una sesión de ese proyecto trabaja ahora.
-- **Respuesta sin ver:** si ninguna sesión trabaja, un punto fijo junto al nombre indica que una sesión terminó y aún no has visto su respuesta. Desaparece cuando abres esa sesión. Es propio de cada persona.
-- **Nuevo proyecto:** abre el formulario de Pi (nombre, carpeta, modelo y privacidad). Al crear el proyecto, abre su nueva sesión en Coding. Solo lo ve quien puede crear proyectos en Global.
-- **Ajustes:** el botón con el engranaje, arriba a la derecha, abre los ajustes de Pi. Para volver, usa Atrás.
-- **Nueva sesión:** está a la derecha de «Sesiones». Abre la pantalla de inicio de Coding en ese proyecto. Pi crea la sesión al enviar el primer mensaje.
+## What it shows
+- **No project:** always first. It contains the sessions that are not in a project.
+- **Projects:** all projects, except the archived ones. The last edited project is first.
+- **Sessions:** the sessions of the project, with their status and last activity.
+- **TODOs:** the open tasks of all `TODO.md` files in the project folder and its subfolders. The tasks of a subfolder show the path of their file. They are read-only. They are below the sessions, and only if there are tasks.
+- **Order of the TODOs:** the tasks of the last changed file are first. In each file, the last tasks are first.
+- **Solve a task:** hold the task for half a second. A new session opens in the project with the prompt written. Read the prompt and send it. The prompt tells the agent to read the file, to ask for missing information, and to remove the entry when the task is complete. A new prompt replaces the previous one if you did not send it.
+- **Session in progress:** the animated dots next to the name show that a session of that project works now.
+- **Answer not seen:** if no session works, a fixed dot next to the name shows that a session finished and you did not see its answer. The dot goes away when you open that session. Each person has their own dots.
+- **New project:** opens the form of Pi (name, folder, model and privacy). When you create the project, its new session opens in Coding. Only persons who can create projects in Global see this button.
+- **Settings:** the gear button at the top right opens the settings of Pi. To return, use Back.
+- **New session:** is to the right of "Sessions". It opens the Coding start screen in that project. Pi creates the session when you send the first message.
 
-La fecha de edición es la más reciente entre la última actividad de las sesiones y el último cambio de los ficheros `TODO.md`.
+The edit date is the most recent of the last session activity and the last change to the `TODO.md` files.
 
-## Límites de la búsqueda
-- Busca solo ficheros con el nombre exacto `TODO.md`, en mayúsculas.
-- Muestra como máximo unos 20 ficheros `TODO.md` por proyecto.
-- No entra en `node_modules` ni en carpetas ocultas, ni en lo que excluye `.gitignore` en un repositorio git.
-- Sigue los softlinks a carpetas que están en la raíz del proyecto o en una subcarpeta directa, por ejemplo `plugins-src/` (20 como máximo). No sigue los que están más abajo ni los de dentro de una carpeta enlazada.
-- Si la carpeta es muy grande, la lista avisa de que puede faltar algún fichero.
+## Search limits
+- It finds only files with the exact name `TODO.md`, in uppercase.
+- It shows a maximum of approximately 20 `TODO.md` files for each project.
+- It does not go into `node_modules`, hidden folders, or what `.gitignore` excludes in a git repository.
+- It follows symbolic links to folders that are in the project root or in a direct subfolder, for example `plugins-src/` (20 maximum). It does not follow links that are deeper, or links in a linked folder.
+- If the folder is very large, the list tells you that some files can be missing.
 
-## Uso
-1. Abre tu cuenta y entra en **Preferencias**.
-2. En **This Pi**, elige **Proyectos** en **Start app**.
+## Use
+1. Open your account and go to **Preferences**.
+2. In **This Pi**, select **Projects** in **Start app**.
 
-Para volver al Home original, elige **Home** en el mismo sitio.
+To return to the original home page, select **Home** in the same place.
 
-La página lee los ficheros `TODO.md` al abrirse y cada vez que la ventana recibe el foco.
+The page reads the `TODO.md` files when it opens and each time the window gets the focus.
 
-## Licencia
-MIT. Consulta `LICENSE`.
+## License
+MIT. See `LICENSE`.
