@@ -39,6 +39,8 @@ const old = ids.workspace("old");
 const recent = ids.workspace("recent");
 const loose = ids.workspace("loose");
 const inOld = ids.workspace("in-old");
+const inRecent = ids.workspace("in-recent");
+const empty = ids.workspace("empty");
 const machine = ids.thing("device", ThisDevice);
 
 /** The files with tasks, by path, and when each changed: `old` was touched before `recent`, its files changed after. */
@@ -146,15 +148,17 @@ beforeEach(async () => {
 				makes: [Project.name],
 				children: [
 					{ workspace: loose, kind: SessionWorkspace.name, name: "Suelta" },
-					project(recent, "recent", 200),
+					project(recent, "recent", 200, [{ workspace: inRecent, kind: SessionWorkspace.name, name: "Otra" }]),
+					project(empty, "empty", 500),
 					project(old, "old", 100, [{ workspace: inOld, kind: SessionWorkspace.name, name: "Dentro" }]),
 				],
 			},
 			selections: [
-				{ selection: AllProjects, workspace: PI_WORKSPACE, rows: [recent, old] },
+				{ selection: AllProjects, workspace: PI_WORKSPACE, rows: [empty, recent, old] },
 				{ selection: SessionsHere, workspace: pi, rows: [loose] },
 				{ selection: SessionsHere, workspace: old, rows: [inOld] },
-				{ selection: SessionsHere, workspace: recent, rows: [] },
+				{ selection: SessionsHere, workspace: recent, rows: [inRecent] },
+				{ selection: SessionsHere, workspace: empty, rows: [] },
 			],
 			serve: [
 				standIn(SessionDefaultsKind, ({ thing, self }) => ({
@@ -251,7 +255,7 @@ afterEach(() => page.close(context));
 const cards = () => [...document.querySelectorAll<HTMLElement>("[data-projects-card]")];
 const names = () => cards().map((card) => card.querySelector("h2")?.textContent);
 
-it("shows the sessions in no project first, then the last edited project", async () => {
+it("shows the sessions in no project first, then the last edited project, and none with no sessions and no tasks", async () => {
 	await waitFor(() => assert.deepEqual(names(), ["No project", "old", "recent"]));
 	assert.deepEqual(page.errors, []);
 });
@@ -277,7 +281,7 @@ it("folds each list, shows tasks only where there are some, and links a new sess
 	const none = within(cards()[0] as HTMLElement).getByRole("link", { name: "New session in No project" });
 	assert.match(none.getAttribute("href") ?? "", new RegExp(`~new/${pi}.*app=pi\\.coding\\.app`));
 	const other = within(cards()[2] as HTMLElement);
-	other.getByRole("button", { name: "Sessions 0" });
+	other.getByRole("button", { name: "Sessions 1" });
 	assert.ok(other.queryByRole("button", { name: /TODOs/ }) === null);
 	assert.deepEqual(page.errors, []);
 });

@@ -153,7 +153,13 @@ type CardProps = {
 	readonly onEdited?: OnEdited;
 };
 
-/** A place's name, its sessions with the new session beside them, and under them its tasks, only if it has any. */
+/** Whether a project's tasks give no reason to show it. Ones that can't be read do: there may be some. */
+const nothingIn = (todo: Todo) =>
+	todo.kind === "ready"
+		? todo.tasks.length + todo.unread.length === 0
+		: todo.kind === "loading" || todo.kind === "no-folder";
+
+/** A place's name, its sessions with the new session beside them, and under them its tasks, only if it has any. A project with neither is not shown. */
 function Card({ name, workspace, todo, onEdited }: CardProps) {
 	const { t } = useMessages(messages);
 	const links = useLinks();
@@ -166,6 +172,8 @@ function Card({ name, workspace, todo, onEdited }: CardProps) {
 	useEffect(() => {
 		if (newest !== undefined) onEdited?.(workspace, { sessions: newest });
 	}, [workspace, newest, onEdited]);
+	// The card stays mounted while it draws nothing: a new session or task brings it back.
+	if (todo !== undefined && sessions.kind === "ready" && sessions.rows.length === 0 && nothingIn(todo)) return null;
 	return (
 		<section aria-labelledby={title} className={styles.card} data-projects-card={workspace}>
 			<div className={styles.name}>
