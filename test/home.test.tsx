@@ -32,6 +32,7 @@ import {
 import {
 	AddThing,
 	appView,
+	command,
 	componentOf,
 	FolderIcon,
 	PageView,
@@ -42,7 +43,7 @@ import {
 import { Composer } from "@earendil-works/pi-roam/v1/web/transcript";
 import { fireEvent, waitFor, within } from "@testing-library/dom";
 import { AllProjects, ProjectsHomeApp, SessionsHere } from "../contract.ts";
-import { ShownElsewhereHold } from "../go-to.tsx";
+import { OpenInboxHold, ShownElsewhereHold } from "../go-to.tsx";
 import { solvePrompt, WaitingPrompt } from "../prompt.tsx";
 import web from "../web.tsx";
 
@@ -125,6 +126,7 @@ function Page() {
 	return (
 		<>
 			<ShownElsewhereHold />
+			<OpenInboxHold />
 			<button onClick={() => links.open(session)} type="button">
 				go to
 			</button>
@@ -137,7 +139,8 @@ function Page() {
 }
 
 /** Coding, as far as the home needs it: an app that draws a session. */
-const coding = defineFacet((_host, self) =>
+const coding = defineFacet((_host, self) => {
+	command(self, { id: "pi.coding.open-inbox" as never, title: "Open Inbox" as never, keys: ["mod+i"] });
 	appView(self, {
 		id: CodingApp,
 		title: "Coding" as never,
@@ -147,8 +150,8 @@ const coding = defineFacet((_host, self) =>
 			parse: (piece: readonly string[]) => ({ value: piece, inner: [] }),
 			format: (piece: readonly string[]) => piece,
 		} as never,
-	}),
-);
+	});
+});
 
 /** A project in `/p/<name>`, last touched at `touchedAt`. */
 const project = (workspace: typeof pi, name: string, touchedAt: number, children: object[] = []) => ({
@@ -400,6 +403,18 @@ it("shows the home over a session when the person switches to it", async () => {
 	await page.screen.findByRole("heading", { name: "Projects" });
 	assert.match(location.href, new RegExp(`${inOld}\\?app=karce\\.homepage\\.app`));
 });
+
+for (const from of ["home", "Settings"] as const)
+	it(`opens the Inbox in Coding with its shortcut from ${from}`, async () => {
+		const gear = await page.screen.findByRole("button", { name: "Settings" });
+		if (from === "Settings") {
+			await page.user.click(gear);
+			await waitFor(() => assert.match(location.pathname, /\/settings$/));
+		}
+		await page.user.keyboard("{Control>}i{/Control}");
+		await waitFor(() => assert.match(location.href, /~inbox\?app=pi\.coding\.app$/));
+		await page.screen.findByText("drawn by Coding");
+	});
 
 it("offers no new project to who may not make one", async () => {
 	page.behavior.setMakes(pi, []);

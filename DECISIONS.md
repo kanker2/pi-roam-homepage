@@ -23,3 +23,4 @@
 - 2026-12-28: Projects without sessions and TODOs are in the folded list "Inactive", not hidden. "Archived" is a folded list with "Restore", because Pi cannot open an archived project. It loads only when it opens, thus it shows no count.
 - 2026-12-28: "Inactive" means no pending sessions and no TODOs, not "no sessions". A session is pending if it works, failed, waits for the person, or has an answer that the person did not see.
 - 2026-12-28: A target that arrives while the home is open (for example, a session from the command menu) goes to Coding, in place. Pi keeps the current app for such a move, and the home cannot show a session. "Switch app" to the home from a session still shows the home.
+- 2026-12-29: The page handles "Open Inbox" of Coding where Coding is not drawn (the home, and Settings opened from it), and opens the Inbox in Coding. Coding handles it only while it is drawn, so its shortcut did nothing there.
