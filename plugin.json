@@ -2,6 +2,6 @@
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "karce.homepage",
 	"version": "0.1.0",
-	"title": "Proyectos",
-	"description": "Página de inicio para Pi Roam: las sesiones sin proyecto y todos los proyectos, el último editado primero, con sus sesiones, sus TODOs y un botón de sesión nueva."
+	"title": "Projects home",
+	"description": "A start page for Pi Roam: sessions without a project and all your projects, last edited first, with their sessions, their open TODOs and a button for a new session."
 }
