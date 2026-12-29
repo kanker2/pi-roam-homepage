@@ -24,5 +24,6 @@ If `package.json` changes, the plugin goes to `needs_install`. Run `npm install 
 - `todo.ts`: extracts the open tasks.
 - `order.ts`: order of the projects.
 - `messages.ts`: texts in English and Spanish.
+- `images/`: the screenshots of `README.md`, from a test Pi with invented projects. This repository is public: never use a real Pi for them.
 - `test/`: tests of the tasks, the order and the page.
 - `plugin.json`, `plugin.ts`, `package.json`, `tsconfig.json`, `biome.json`, `CHANGELOG.md`, `LICENSE`: base of the plugin.
